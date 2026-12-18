@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGL</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
+<style>
+:root{--bg:#000;--card:#0e0e13;--bd:#25252f;--fg:#f3f3f8;--mut:#9b9bb2;--ac:#8f78ff;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 80% 40% at 50% -10%,#8f78ff38,transparent),#000;background-attachment:fixed;color:var(--fg);font:15px/1.4 system-ui,sans-serif;padding:14px;max-width:900px;margin-inline:auto}
+h1,h2,.num,.stat b,.pp{font-family:Orbitron,system-ui,sans-serif}
+h1{font-weight:900;font-size:clamp(34px,9vw,54px);letter-spacing:.06em;margin:10px 0 0;background:linear-gradient(90deg,var(--ac),#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:16px;letter-spacing:.04em;border-bottom:1px solid var(--bd);padding-bottom:6px;margin:22px 0 8px}
+.sub,.mut{color:var(--mut)}.sub{margin:0 0 10px}.mut{font-size:13px}
+#stats,.ov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ov{grid-template-columns:repeat(4,1fr)}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;display:grid}
+.stat b{font-size:22px;color:var(--ac)}.stat span{font-size:12px;color:var(--mut)}
+nav{position:sticky;top:0;z-index:11;background:#000;padding:8px 0;border-bottom:1px solid var(--bd);margin:10px 0;display:flex;gap:6px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;max-width:100%}
+button{cursor:pointer;transition:filter .15s}button:hover{filter:brightness(1.15)}
+nav button{flex:1;border-radius:99px;font-weight:600}
+button.on,button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}button.d{border-color:#e5484d;color:#e5484d}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.lv{border-left:6px solid var(--bd)}.num{font-weight:900;font-size:22px;min-width:54px;color:var(--ac)}
+.grow{flex:1;min-width:150px}.ln{font-weight:800;font-size:17px;line-height:1.2}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;color:#111;font-size:12px;font-weight:700}
+.pts{font-weight:800}.pill{background:#8f78ff29;color:var(--ac);padding:4px 12px;border-radius:99px;font-size:13px}
+.btn{background:var(--ac);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap}
+.top1{border-color:#f5c542;background:linear-gradient(100deg,#f5c54222,var(--card));box-shadow:0 0 34px -12px #f5c542}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:4px;background:#4a3a0a;color:#f5c542}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tools input{flex:1;min-width:160px}.row input[type=number],.card input[type=number]{width:90px}
+.form{display:grid;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.form input,.form textarea,.form select{width:100%;color:var(--fg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{padding:14px 8px;font-weight:700;border-radius:12px}.big{padding:14px;border-radius:12px}
+.pod{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;align-items:end;margin:14px 0 18px}
+.pd{border:1px solid var(--bd);border-radius:16px;padding:14px 6px;text-align:center;display:grid;gap:4px;justify-items:center;background:var(--card)}
+.pd.p1{padding:26px 6px 20px;border-color:#f5c542;background:linear-gradient(180deg,#f5c54224,var(--card));box-shadow:0 0 30px -10px #f5c542}
+.pd.p2{border-color:#b9c2d0}.pd.p3{border-color:#d38b4f}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:var(--ac);color:#fff;flex:none}.av.sm{width:38px;height:38px;font-size:16px}
+.p1 .av{width:62px;height:62px;font-size:26px;background:#f5c542;color:#111;box-shadow:0 0 24px #f5c54299}.p2 .av{background:#b9c2d0;color:#111}.p3 .av{background:#d38b4f;color:#111}
+.pn{font-weight:700;word-break:break-word}.pp{font-weight:900;color:var(--ac)}.p1 .pp{color:#f5c542}.pl{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut)}
+.bar{height:6px;border-radius:9px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#ff4fa3)}
+a{color:var(--ac)}#msg{min-height:1.4em;color:var(--ac);font-weight:600}
+@media(max-width:520px){.ov{grid-template-columns:repeat(2,1fr)}.pd{padding-inline:2px}}
+</style>
+</head>
+<body>
+<h1>◆ BGL</h1>
+<p class="sub">Geometry Dash challenge list. Beat levels, submit your proof, climb the leaderboard.</p>
+<div id="stats"></div>
+<nav><button class="tb" data-t="list">Challenge list</button><button class="tb" data-t="lb">Leaderboard</button><button class="tb" data-t="sub">Submit</button><button class="tb" data-t="adm">🔒 Admin</button></nav>
+<div id="msg"></div>
+<div id="view">Loading…</div>
+<script>
+/* ===== SETTINGS: edit these two lines ===== */
+const SUBMIT_URL='';   // e.g. a Google Form / Tally / Discord invite link where players send submissions
+const SUBMIT_TEXT='Send your submission to the list owner.';
+/* ========================================== */
+const PH='38d813d792658e49e19a423a493269e20f678a048f3d820b5794a432bb6a7d3f';
+const $=s=>document.querySelector(s);
+const DIF=[['Easy','#4ade80',5],['Normal','#a3e635',10],['Hard','#facc15',20],['Harder','#fb923c',35],['Insane','#f87171',50],['Easy Demon','#e879f9',75],['Medium Demon','#c084fc',100],['Hard Demon','#a78bfa',150],['Insane Demon','#8b5cf6',200],['Extreme Demon','#ef4444',300]];
+const difOpts=DIF.map((d,i)=>[i,d[0]]);
+let D={levels:[],completions:[]},tab='list',unlocked=false,tries=0,lockUntil=0,dirty=false;
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==='on')for(const v in a.on)e.addEventListener(v,a.on[v]);else if(x==='cls')e.className=a[x];else if(x==='value')e.value=a[x];else e.setAttribute(x,a[x])}k.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c==null?'':String(c))));return e}
+function sel(o,v){const s=h('select');o.forEach(x=>s.append(h('option',{value:x[0]},x[1])));s.value=v;return s}
+function chip(i){const d=DIF[i]||DIF[0],c=h('span',{cls:'chip'},d[0]);c.style.background=d[1];return c}
+const okLink=u=>/^https:\/\/[^ ]+\.[^ ]+/i.test(u||'');
+function toast(t){const m=$('#msg');m.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>m.textContent='',7000)}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gdlist:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const levels=()=>[...D.levels].sort((a,b)=>(b.points||0)-(a.points||0)||String(a.name).localeCompare(String(b.name)));
+const lvl=id=>D.levels.find(l=>l.id===id);
+function board(){const m={};D.completions.forEach(c=>{const k=String(c.player).trim().toLowerCase(),u=m[k]||(m[k]={name:c.player,pts:0,n:0,seen:{},i:0});if(u.seen[c.levelId])return;u.seen[c.levelId]=1;u.pts+=+c.points||0;u.n++;u.i=Math.max(u.i,c.n||0)});return Object.values(m).sort((a,b)=>b.pts-a.pts||a.i-b.i)}
+function vList(){const w=h('div'),ls=levels();
+if(!ls.length){w.append(h('p',{cls:'mut'},'No levels on the list yet.'));return w}
+const q=h('input',{type:'search',placeholder:'Search levels or creators…'}),f=sel([['-1','All difficulties'],...difOpts],'-1'),rows=[],cnt=h('div',{cls:'mut'});
+w.append(h('div',{cls:'row tools'},q,f),cnt);
+ls.forEach((l,i)=>{const n=D.completions.filter(c=>c.levelId===l.id).length;
+const el=h('div',{cls:'card lv'+(i===0?' top1':'')},h('div',{cls:'num'},'#'+(i+1)),h('div',{cls:'grow'},i===0?h('span',{cls:'tag'},'👑 TOP LEVEL'):'',h('div',{cls:'ln'},l.name),h('div',{cls:'mut'},'by '+(l.creator||'unknown')+' · '+n+' completion'+(n===1?'':'s'))),chip(l.diff),h('div',{cls:'pts pill'},(l.points||0)+' pts'),okLink(l.video)?h('a',{cls:'btn',href:l.video,target:'_blank',rel:'noopener noreferrer'},'▶ Watch'):'',h('button',{on:{click:()=>{pre=l.id;mode='completion';tab='sub';render();scrollTo(0,0)}}},'✔ I beat this'));
+el.style.borderLeftColor=(DIF[l.diff]||DIF[0])[1];el.dataset.s=((l.name||'')+' '+(l.creator||'')).toLowerCase();el.dataset.d=String(l.diff||0);rows.push(el);w.append(el)});
+const ap=()=>{const t=q.value.trim().toLowerCase();let k=0;rows.forEach(r=>{const ok=(!t||r.dataset.s.includes(t))&&(f.value==='-1'||r.dataset.d===f.value);r.style.display=ok?'':'none';if(ok)k++});cnt.textContent=k+' of '+rows.length+' levels'};
+q.oninput=f.onchange=ap;ap();return w}
+function vLb(){const w=h('div'),b=board();
+if(!b.length){w.append(h('p',{cls:'mut'},'No approved completions yet. Be the first!'));return w}
+const top=b[0].pts||1,pod=h('div',{cls:'pod'}),ini=n=>(n||'?').trim().charAt(0).toUpperCase();
+[1,0,2].forEach(i=>{const p=b[i];if(!p)return;pod.append(h('div',{cls:'pd p'+(i+1)},h('div',{cls:'pl'},['1ST','2ND','3RD'][i]),h('div',{cls:'av'},ini(p.name)),h('div',{cls:'pn'},p.name),h('div',{cls:'pp'},p.pts+' pts'),h('div',{cls:'mut'},p.n+' beaten')))});
+w.append(pod);if(b.length>3)w.append(h('h2',{},'Rankings'));
+b.slice(3).forEach((p,k)=>{const i=k+3,bar=h('div',{cls:'bar'});bar.append(h('i',{style:'width:'+Math.max(4,Math.round(p.pts/top*100))+'%'}));w.append(h('div',{cls:'card'},h('div',{cls:'num'},'#'+(i+1)),h('div',{cls:'av sm'},ini(p.name)),h('div',{cls:'grow'},h('b',{},p.name),h('div',{cls:'mut'},p.n+' level'+(p.n===1?'':'s')+' beaten · '+(b[i-1].pts-p.pts)+' pts behind #'+i),bar),h('div',{cls:'pts pill'},p.pts+' pts')))});return w}
+let mode='completion',pre='';
+function vSub(){const w=h('div'),ls=levels();
+const tg=h('div',{cls:'seg'}),b1=h('button',{},'✔ I beat a level'),b2=h('button',{},'＋ Suggest a level');tg.append(b1,b2);
+const nm=h('input',{maxlength:40,placeholder:'Your player name'}),ps=sel(ls.map(l=>[l.id,l.name+' · '+(l.points||0)+' pts']),pre&&lvl(pre)?pre:(ls[0]?ls[0].id:''));
+const ln=h('input',{maxlength:60,placeholder:'Level name'}),cr=h('input',{maxlength:40,placeholder:'Level creator'}),vd=h('input',{type:'url',placeholder:'Paste your video link'}),nt=h('textarea',{rows:2,maxlength:400,placeholder:'Optional: attempts, level ID, notes…'});
+const f1=h('label',{},'Which level did you beat?',ps),f2=h('label',{},'Level name',ln),f3=h('label',{},'Creator',cr),hint=h('p',{cls:'mut'});
+const sync=()=>{const c=mode==='completion';b1.classList.toggle('on',c);b2.classList.toggle('on',!c);f1.style.display=c?'':'none';f2.style.display=f3.style.display=c?'none':'';hint.textContent=c?'Paste a video of your full run. The owner checks it and awards the points.':'Suggest a level for the list. The owner reviews it and sets its difficulty and points.'};
+b1.onclick=()=>{mode='completion';sync()};b2.onclick=()=>{mode='level';sync()};sync();
+const msg=()=>{let v=vd.value.trim().replace(/^http:\/\//i,'https://');if(v&&!/^https:\/\//i.test(v))v='https://'+v;
+if(!nm.value.trim()){toast('Enter your player name.');return null}if(!okLink(v)){toast('Paste a valid video link.');return null}
+if(mode==='level'&&!ln.value.trim()){toast('Enter the level name.');return null}
+if(mode==='completion'&&!ps.value){toast('No levels yet. Use Suggest a level instead.');return null}
+return 'BGL SUBMISSION\nType: '+(mode==='completion'?'Completion':'Level suggestion')+'\nPlayer: '+nm.value.trim()+'\nLevel: '+(mode==='completion'?(lvl(ps.value)||{}).name:ln.value.trim())+(mode==='level'?'\nCreator: '+cr.value.trim():'')+'\nVideo: '+v+(nt.value.trim()?'\nNotes: '+nt.value.trim():'')};
+const cp=h('button',{cls:'p big',on:{click:async()=>{const t=msg();if(!t)return;try{await navigator.clipboard.writeText(t);toast('✅ Copied! Now send it to the list owner'+(SUBMIT_URL?' with the button below.':'.'))}catch(e){prompt_(t)}}}},'Copy my submission');
+w.append(h('div',{cls:'form'},tg,hint,h('label',{},'Your player name',nm),f1,f2,f3,h('label',{},'Video link',vd),h('label',{},'Notes (optional)',nt),cp,SUBMIT_URL?h('a',{cls:'btn big',href:SUBMIT_URL,target:'_blank',rel:'noopener noreferrer',style:'text-align:center;padding:14px'},'Open the submission page →'):'',h('p',{cls:'mut'},SUBMIT_TEXT)));
+return w}
+function prompt_(t){const ta=h('textarea',{rows:6,readonly:'readonly'});ta.value=t;$('#view').append(h('div',{cls:'form'},h('p',{cls:'mut'},'Copy this text and send it to the list owner:'),ta));ta.select()}
+const nid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36);
+function edit(fn){fn();dirty=true;render()}
+function vAdm(){const w=h('div');
+if(!unlocked){const pw=h('input',{type:'password',inputmode:'numeric',placeholder:'Admin password',autocomplete:'off'});
+const go=async()=>{if(Date.now()<lockUntil)return toast('Too many tries. Wait a minute.');let ok=false;try{ok=await sha(pw.value)===PH}catch(e){}if(ok){unlocked=true;tries=0;render()}else{tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}toast('Wrong password.')}};
+pw.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.append(h('div',{cls:'form'},h('label',{},'Admin password',pw),h('button',{cls:'p',on:{click:go}},'Unlock admin')));return w}
+w.append(h('div',{cls:'ov'},[['Levels',D.levels.length],['Completions',D.completions.length],['Players',board().length],['Unsaved',dirty?'Yes':'No']].map(x=>h('div',{cls:'stat'},h('b',{},x[1]),h('span',{},x[0])))));
+w.append(h('div',{cls:'form'},h('p',{cls:'mut'},'Changes here only show on your screen. Press “Download data.json”, then upload that file to your website host (replace the old data.json) so everyone sees it.'),h('div',{cls:'row'},h('button',{cls:'p',on:{click:()=>{const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'})),download:'data.json'});document.body.append(a);a.click();a.remove();dirty=false;toast('Downloaded data.json. Upload it to your host.')}}},'⬇ Download data.json'),h('button',{on:{click:()=>{unlocked=false;render()}}},'🔒 Lock admin'))));
+w.append(h('h2',{},'Add a level'));
+const an=h('input',{placeholder:'Level name'}),ac=h('input',{placeholder:'Creator'}),av=h('input',{placeholder:'https:// video'}),ad=sel(difOpts,0),ap=h('input',{type:'number',min:0,value:DIF[0][2]});ad.onchange=()=>ap.value=DIF[ad.value][2];
+w.append(h('div',{cls:'form'},h('div',{cls:'row'},an,ac,av),h('div',{cls:'row'},h('span',{cls:'mut'},'Difficulty'),ad,h('span',{cls:'mut'},'Points'),ap,h('button',{cls:'p',on:{click:()=>{if(!an.value.trim())return toast('Enter a level name.');edit(()=>D.levels.push({id:nid('l'),name:an.value.trim(),creator:ac.value.trim(),video:av.value.trim(),diff:+ad.value,points:Math.max(0,+ap.value||0)}))}}},'Add to list'))));
+w.append(h('h2',{},'Add an approved completion'));
+if(!D.levels.length)w.append(h('p',{cls:'mut'},'Add a level first.'));else{
+const pn=h('input',{placeholder:'Player name'}),pl=sel(levels().map(l=>[l.id,l.name]),levels()[0].id),pp=h('input',{type:'number',min:0,value:levels()[0].points||0});pl.onchange=()=>pp.value=(lvl(pl.value)||{}).points||0;
+w.append(h('div',{cls:'form'},h('div',{cls:'row'},pn,pl,h('span',{cls:'mut'},'Points'),pp,h('button',{cls:'p',on:{click:()=>{if(!pn.value.trim())return toast('Enter the player name.');edit(()=>D.completions.push({player:pn.value.trim(),levelId:pl.value,points:Math.max(0,+pp.value||0),n:D.completions.length+1}))}}},'Add completion'))))}
+w.append(h('h2',{},'Manage levels'));
+levels().forEach(l=>{const d=sel(difOpts,l.diff||0),p=h('input',{type:'number',min:0,value:l.points||0});let armed=false;
+const del=h('button',{cls:'d',on:{click:()=>{if(!armed){armed=true;del.textContent='Confirm delete?';return}edit(()=>D.levels=D.levels.filter(x=>x.id!==l.id))}}},'Delete');
+w.append(h('div',{cls:'card'},h('div',{cls:'grow'},h('b',{},l.name),h('div',{cls:'mut'},'by '+(l.creator||'unknown'))),d,p,h('button',{on:{click:()=>edit(()=>{l.diff=+d.value;l.points=Math.max(0,+p.value||0)})}},'Save'),del))});
+w.append(h('h2',{},'Approved completions'));
+[...D.completions].reverse().slice(0,60).forEach(c=>{const l=lvl(c.levelId);w.append(h('div',{cls:'card'},h('div',{cls:'grow'},h('b',{},c.player),h('div',{cls:'mut'},(l?l.name:'(removed level)')+' · +'+c.points+' pts')),h('button',{cls:'d',on:{click:()=>edit(()=>D.completions=D.completions.filter(x=>x!==c))}},'Remove')))});
+return w}
+function render(){const st=$('#stats');st.textContent='';[['Levels',D.levels.length],['Players',board().length],['Completions',D.completions.length]].forEach(x=>st.append(h('div',{cls:'stat'},h('b',{},x[1]),h('span',{},x[0]))));
+document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const v=$('#view');v.textContent='';v.append({list:vList,lb:vLb,sub:vSub,adm:vAdm}[tab]())}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+(async()=>{try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});D=await r.json()}catch(e){toast('Couldn’t load data.json. Make sure the site is hosted (not opened as a local file).')}
+D.levels=D.levels||[];D.completions=D.completions||[];render()})();
+</script>
+</body>
+</html>
